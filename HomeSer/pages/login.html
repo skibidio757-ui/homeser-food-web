@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Nhập – HomeSer</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: '#ff6b35', danger: '#ff3b30' },
+          fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-sans bg-gray-950 text-white">
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-3 items-center pointer-events-none"></div>
+
+  <!-- Back to home -->
+  <a href="../index.html" class="fixed top-5 left-5 z-50 flex items-center gap-2 glass-btn px-3 py-2 rounded-xl text-sm text-gray-300 hover:text-white transition-colors">
+    <i class="fas fa-arrow-left"></i> Trang chủ
+  </a>
+
+  <!-- Background orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+  </div>
+
+  <div class="auth-bg relative z-10">
+    <div class="auth-card" data-aos="zoom-in">
+
+      <!-- Logo -->
+      <div class="flex justify-center mb-8">
+        <a href="../index.html" class="flex items-center gap-2">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-danger flex items-center justify-center shadow-lg">
+            <i class="fas fa-fire text-white text-xl"></i>
+          </div>
+          <span class="text-2xl font-black">
+            <span class="text-white">Home</span><span class="text-primary">Ser</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="flex bg-white/5 rounded-2xl p-1 mb-8">
+        <button id="tab-login" onclick="switchTab('login')"
+          class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-primary to-danger text-white">
+          Đăng Nhập
+        </button>
+        <button id="tab-register" onclick="switchTab('register')"
+          class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-400">
+          Đăng Ký
+        </button>
+      </div>
+
+      <!-- ============================================================
+           FORM ĐĂNG NHẬP
+      ============================================================ -->
+      <div id="form-login" class="auth-form">
+        <h2 class="text-2xl font-black mb-1">Chào mừng trở lại!</h2>
+        <p class="text-gray-500 text-sm mb-6">Đăng nhập để đặt đồ ăn ngon ngay.</p>
+
+        <form onsubmit="handleLogin(event)" class="space-y-5">
+          <!-- Email -->
+          <div>
+            <label class="form-label">Email</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-envelope"></i></span>
+              <input type="email" id="login-email"
+                class="form-input pl-10"
+                placeholder="email@gmail.com"
+                autocomplete="email"
+                required />
+            </div>
+            <p id="login-email-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label class="form-label">Mật khẩu</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-lock"></i></span>
+              <input type="password" id="login-password"
+                class="form-input pl-10 pr-12"
+                placeholder="Mật khẩu (tối thiểu 6 ký tự)"
+                autocomplete="current-password"
+                required />
+              <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <p id="login-pass-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <button type="submit" id="login-btn" class="btn-primary w-full py-3.5 rounded-2xl font-bold text-base flex items-center justify-center gap-2 mt-2">
+            <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-gray-500 mt-5">
+          Chưa có tài khoản?
+          <button onclick="switchTab('register')" class="text-primary font-semibold hover:underline">Đăng ký ngay</button>
+        </p>
+      </div>
+
+      <!-- ============================================================
+           FORM ĐĂNG KÝ
+      ============================================================ -->
+      <div id="form-register" class="auth-form hidden">
+        <h2 class="text-2xl font-black mb-1">Tạo tài khoản</h2>
+        <p class="text-gray-500 text-sm mb-6">Đăng ký để bắt đầu đặt đồ ăn ngon!</p>
+
+        <form onsubmit="handleRegister(event)" class="space-y-4">
+          <!-- Full name -->
+          <div>
+            <label class="form-label">Họ tên</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-user"></i></span>
+              <input type="text" id="reg-name"
+                class="form-input pl-10"
+                placeholder="Nguyễn Văn A"
+                required />
+            </div>
+            <p id="reg-name-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="form-label">Email</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-envelope"></i></span>
+              <input type="email" id="reg-email"
+                class="form-input pl-10"
+                placeholder="email@gmail.com"
+                autocomplete="email"
+                required />
+            </div>
+            <p id="reg-email-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label class="form-label">Mật khẩu</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-lock"></i></span>
+              <input type="password" id="reg-password"
+                class="form-input pl-10 pr-12"
+                placeholder="Tối thiểu 6 ký tự"
+                autocomplete="new-password"
+                required />
+              <button type="button" class="password-toggle" onclick="togglePassword('reg-password', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <p id="reg-pass-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <!-- Confirm password -->
+          <div>
+            <label class="form-label">Xác nhận mật khẩu</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"><i class="fas fa-lock"></i></span>
+              <input type="password" id="reg-confirm"
+                class="form-input pl-10 pr-12"
+                placeholder="Nhập lại mật khẩu"
+                autocomplete="new-password"
+                required />
+              <button type="button" class="password-toggle" onclick="togglePassword('reg-confirm', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <p id="reg-confirm-err" class="error-msg hidden"><i class="fas fa-circle-exclamation"></i><span></span></p>
+          </div>
+
+          <button type="submit" id="register-btn" class="btn-primary w-full py-3.5 rounded-2xl font-bold text-base flex items-center justify-center gap-2 mt-2">
+            <i class="fas fa-user-plus"></i> Đăng Ký
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-gray-500 mt-5">
+          Đã có tài khoản?
+          <button onclick="switchTab('login')" class="text-primary font-semibold hover:underline">Đăng nhập</button>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/toast.js"></script>
+
+  <script>
+    // ============================================================
+    // TAB SWITCHER
+    // ============================================================
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      const loginForm = document.getElementById('form-login');
+      const regForm   = document.getElementById('form-register');
+      const tabLogin  = document.getElementById('tab-login');
+      const tabReg    = document.getElementById('tab-register');
+
+      if (isLogin) {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.classList.add('bg-gradient-to-r', 'from-primary', 'to-danger', 'text-white');
+        tabLogin.classList.remove('text-gray-400');
+        tabReg.classList.remove('bg-gradient-to-r', 'from-primary', 'to-danger', 'text-white');
+        tabReg.classList.add('text-gray-400');
+      } else {
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        tabReg.classList.add('bg-gradient-to-r', 'from-primary', 'to-danger', 'text-white');
+        tabReg.classList.remove('text-gray-400');
+        tabLogin.classList.remove('bg-gradient-to-r', 'from-primary', 'to-danger', 'text-white');
+        tabLogin.classList.add('text-gray-400');
+      }
+    }
+
+    // ============================================================
+    // TOGGLE PASSWORD VISIBILITY
+    // ============================================================
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon  = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+        btn.style.color = '#ff6b35';
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+        btn.style.color = '';
+      }
+    }
+
+    // ============================================================
+    // SHOW FIELD ERROR
+    // ============================================================
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.querySelector('span').textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function clearErr(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // ============================================================
+    // LOGIN
+    // ============================================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearErr('login-email-err');
+      clearErr('login-pass-err');
+
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-password').value;
+
+      // Validate
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showErr('login-email-err', 'Email không hợp lệ.');
+        return;
+      }
+      if (pass.length < 6) {
+        showErr('login-pass-err', 'Mật khẩu tối thiểu 6 ký tự.');
+        return;
+      }
+
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang đăng nhập...';
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const user = cred.user;
+
+        // Lưu loginTime GMT+7 vào Firestore
+        const now = getGMT7();
+        await db.collection('users').doc(user.uid).update({ loginTime: now });
+
+        toast.success('Đăng nhập thành công!', `Chào mừng trở lại!`);
+        setTimeout(() => { window.location.href = '../index.html'; }, 1200);
+
+      } catch (err) {
+        const msg = firebaseAuthError(err.code);
+        showErr('login-email-err', msg);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Đăng Nhập';
+      }
+    }
+
+    // ============================================================
+    // REGISTER
+    // ============================================================
+    async function handleRegister(e) {
+      e.preventDefault();
+      clearErr('reg-name-err');
+      clearErr('reg-email-err');
+      clearErr('reg-pass-err');
+      clearErr('reg-confirm-err');
+
+      const name    = document.getElementById('reg-name').value.trim();
+      const email   = document.getElementById('reg-email').value.trim();
+      const pass    = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+
+      // Validate
+      let hasErr = false;
+      if (!name || name.length < 2) {
+        showErr('reg-name-err', 'Vui lòng nhập họ tên (ít nhất 2 ký tự).'); hasErr = true;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showErr('reg-email-err', 'Email không hợp lệ.'); hasErr = true;
+      }
+      if (pass.length < 6) {
+        showErr('reg-pass-err', 'Mật khẩu tối thiểu 6 ký tự.'); hasErr = true;
+      }
+      if (pass !== confirm) {
+        showErr('reg-confirm-err', 'Mật khẩu xác nhận không khớp.'); hasErr = true;
+      }
+      if (hasErr) return;
+
+      const btn = document.getElementById('register-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang tạo tài khoản...';
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        const user = cred.user;
+
+        // Cập nhật displayName
+        await user.updateProfile({ displayName: name });
+
+        // Lưu vào Firestore
+        const now = getGMT7();
+        await db.collection('users').doc(user.uid).set({
+          uid:          user.uid,
+          name,
+          email,
+          registerTime: now,
+          loginTime:    now,
+          createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
+          role:         'user',
+        });
+
+        toast.success('Đăng ký thành công! 🎉', `Chào mừng ${name} đến với HomeSer!`);
+        setTimeout(() => { window.location.href = '../index.html'; }, 1500);
+
+      } catch (err) {
+        const msg = firebaseAuthError(err.code);
+        showErr('reg-email-err', msg);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-user-plus"></i> Đăng Ký';
+      }
+    }
+
+    // ============================================================
+    // FIREBASE ERROR MESSAGES (Tiếng Việt)
+    // ============================================================
+    function firebaseAuthError(code) {
+      const msgs = {
+        'auth/email-already-in-use':   'Email này đã được đăng ký.',
+        'auth/invalid-email':           'Email không hợp lệ.',
+        'auth/user-not-found':          'Tài khoản không tồn tại.',
+        'auth/wrong-password':          'Mật khẩu không đúng.',
+        'auth/weak-password':           'Mật khẩu quá yếu (tối thiểu 6 ký tự).',
+        'auth/too-many-requests':       'Quá nhiều lần thử. Vui lòng thử lại sau.',
+        'auth/network-request-failed':  'Lỗi kết nối mạng.',
+        'auth/invalid-credential':      'Email hoặc mật khẩu không đúng.',
+      };
+      return msgs[code] || 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+    }
+
+    // ============================================================
+    // GMT+7 Helper
+    // ============================================================
+    function getGMT7() {
+      const now  = new Date();
+      const gmt7 = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+      const pad  = n => String(n).padStart(2, '0');
+      return `${gmt7.getUTCFullYear()}-${pad(gmt7.getUTCMonth()+1)}-${pad(gmt7.getUTCDate())} ` +
+             `${pad(gmt7.getUTCHours())}:${pad(gmt7.getUTCMinutes())}:${pad(gmt7.getUTCSeconds())} GMT+7`;
+    }
+
+    // Redirect if already logged in
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        window.location.href = '../index.html';
+      }
+    });
+  </script>
+</body>
+</html>

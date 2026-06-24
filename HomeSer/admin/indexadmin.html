@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – HomeSer</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: '#ff6b35', danger: '#ff3b30' },
+          fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-sans bg-gray-950 text-white min-h-screen">
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-3 items-center pointer-events-none"></div>
+
+  <!-- AUTH GUARD - shown while checking -->
+  <div id="auth-guard" class="fixed inset-0 bg-gray-950 z-50 flex items-center justify-center">
+    <div class="text-center">
+      <div class="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-gray-400">Đang kiểm tra quyền truy cập...</p>
+    </div>
+  </div>
+
+  <!-- ADMIN LAYOUT -->
+  <div id="admin-layout" class="hidden flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-60 glass-nav border-r border-white/08 flex flex-col min-h-screen sticky top-0 flex-shrink-0">
+      <!-- Logo -->
+      <div class="p-5 border-b border-white/08">
+        <a href="../index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-danger flex items-center justify-center">
+            <i class="fas fa-fire text-white text-sm"></i>
+          </div>
+          <span class="font-black text-lg"><span class="text-white">Home</span><span class="text-primary">Ser</span></span>
+        </a>
+        <div class="text-xs text-gray-500 mt-1 ml-10">Admin Panel</div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="flex-1 p-4 space-y-1">
+        <button onclick="showTab('dashboard')" class="admin-sidebar-link active" id="nav-dashboard">
+          <i class="fas fa-chart-line w-4"></i> Dashboard
+        </button>
+        <button onclick="showTab('orders')" class="admin-sidebar-link" id="nav-orders">
+          <i class="fas fa-receipt w-4"></i> Đơn hàng
+          <span id="orders-badge" class="ml-auto bg-primary/20 text-primary text-xs px-2 py-0.5 rounded-full font-semibold hidden"></span>
+        </button>
+        <button onclick="showTab('users')" class="admin-sidebar-link" id="nav-users">
+          <i class="fas fa-users w-4"></i> Khách hàng
+        </button>
+        <button onclick="showTab('contacts')" class="admin-sidebar-link" id="nav-contacts">
+          <i class="fas fa-envelope w-4"></i> Liên hệ
+        </button>
+      </nav>
+
+      <!-- Logout -->
+      <div class="p-4 border-t border-white/08">
+        <button onclick="adminSignOut()" class="admin-sidebar-link text-red-400 hover:text-red-300 hover:bg-red-500/10">
+          <i class="fas fa-sign-out-alt w-4"></i> Đăng xuất
+        </button>
+        <a href="../index.html" class="admin-sidebar-link mt-1">
+          <i class="fas fa-home w-4"></i> Về trang chủ
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-x-hidden">
+      <!-- Top bar -->
+      <div class="admin-nav sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 id="page-title" class="text-lg font-bold">Dashboard</h1>
+          <p class="text-xs text-gray-500" id="admin-email-display"></p>
+        </div>
+        <div class="text-sm text-gray-400" id="current-time"></div>
+      </div>
+
+      <!-- DASHBOARD TAB -->
+      <div id="tab-dashboard" class="p-6 space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="stat-card">
+            <div class="text-gray-400 text-sm mb-1">Tổng đơn hàng</div>
+            <div id="stat-orders" class="text-3xl font-black text-primary">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="text-gray-400 text-sm mb-1">Doanh thu</div>
+            <div id="stat-revenue" class="text-3xl font-black text-green-400">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="text-gray-400 text-sm mb-1">Khách hàng</div>
+            <div id="stat-users" class="text-3xl font-black text-blue-400">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="text-gray-400 text-sm mb-1">Tin nhắn mới</div>
+            <div id="stat-contacts" class="text-3xl font-black text-yellow-400">–</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-white/08 flex items-center justify-between">
+            <h2 class="font-bold">Đơn hàng gần đây</h2>
+            <button onclick="showTab('orders')" class="text-primary text-sm hover:underline">Xem tất cả</button>
+          </div>
+          <div id="recent-orders-table" class="overflow-x-auto">
+            <div class="p-8 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Đang tải...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders" class="p-6 hidden">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-white/08 flex items-center justify-between flex-wrap gap-3">
+            <h2 class="font-bold">Tất cả đơn hàng</h2>
+            <select id="order-filter" onchange="filterOrders(this.value)"
+              class="bg-white/05 border border-white/10 rounded-xl px-3 py-1.5 text-sm text-gray-300 outline-none font-family-inherit">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Chờ xác nhận</option>
+              <option value="confirmed">Đã xác nhận</option>
+              <option value="done">Hoàn thành</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+          </div>
+          <div id="orders-table" class="overflow-x-auto">
+            <div class="p-8 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Đang tải...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="tab-users" class="p-6 hidden">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-white/08">
+            <h2 class="font-bold">Danh sách khách hàng</h2>
+          </div>
+          <div id="users-table" class="overflow-x-auto">
+            <div class="p-8 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Đang tải...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACTS TAB -->
+      <div id="tab-contacts" class="p-6 hidden">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-white/08">
+            <h2 class="font-bold">Tin nhắn liên hệ</h2>
+          </div>
+          <div id="contacts-table" class="overflow-x-auto">
+            <div class="p-8 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Đang tải...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/toast.js"></script>
+
+  <script>
+    let allOrders = [];
+
+    // Format price
+    const fmtPrice = p => Number(p).toLocaleString('vi-VN') + '₫';
+
+    const statusMap = {
+      pending:   ['Chờ xác nhận', 'pending'],
+      confirmed: ['Đã xác nhận',  'confirm'],
+      done:      ['Hoàn thành',   'done'],
+      cancelled: ['Đã hủy',       'cancel'],
+    };
+
+    // ============================================================
+    // AUTH GUARD
+    // ============================================================
+    auth.onAuthStateChanged(async user => {
+      const guard  = document.getElementById('auth-guard');
+      const layout = document.getElementById('admin-layout');
+
+      if (!user) {
+        toast.error('Không có quyền truy cập!');
+        setTimeout(() => window.location.href = '../pages/login.html', 1000);
+        return;
+      }
+
+      // Check admin role
+      try {
+        const doc = await db.collection('users').doc(user.uid).get();
+        const data = doc.data();
+        // Admin check: by email OR role field
+        if (user.email !== ADMIN_EMAIL && data?.role !== 'admin') {
+          toast.error('Bạn không có quyền admin!');
+          setTimeout(() => window.location.href = '../index.html', 1200);
+          return;
+        }
+      } catch(e) {
+        // If users collection not ready, check by email
+        if (user.email !== ADMIN_EMAIL) {
+          toast.error('Không có quyền truy cập!');
+          setTimeout(() => window.location.href = '../index.html', 1200);
+          return;
+        }
+      }
+
+      // Show admin panel
+      guard.classList.add('hidden');
+      layout.classList.remove('hidden');
+      layout.classList.add('flex');
+      document.getElementById('admin-email-display').textContent = user.email;
+
+      loadDashboard();
+      updateClock();
+    });
+
+    // ============================================================
+    // CLOCK
+    // ============================================================
+    function updateClock() {
+      const el = document.getElementById('current-time');
+      if (!el) return;
+      const now  = new Date();
+      const gmt7 = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+      const pad  = n => String(n).padStart(2, '0');
+      el.textContent = `${gmt7.getUTCFullYear()}-${pad(gmt7.getUTCMonth()+1)}-${pad(gmt7.getUTCDate())} ${pad(gmt7.getUTCHours())}:${pad(gmt7.getUTCMinutes())}:${pad(gmt7.getUTCSeconds())} GMT+7`;
+      setTimeout(updateClock, 1000);
+    }
+
+    // ============================================================
+    // TAB SWITCHER
+    // ============================================================
+    const TABS = ['dashboard', 'orders', 'users', 'contacts'];
+    const TITLES = { dashboard:'Dashboard', orders:'Đơn hàng', users:'Khách hàng', contacts:'Liên hệ' };
+
+    function showTab(tab) {
+      TABS.forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.add('hidden');
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          nav.classList.remove('active');
+          nav.style.background = '';
+        }
+      });
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+      const active = document.getElementById(`nav-${tab}`);
+      if (active) active.classList.add('active');
+      document.getElementById('page-title').textContent = TITLES[tab] || tab;
+
+      // Lazy load
+      if (tab === 'orders')   loadOrders();
+      if (tab === 'users')    loadUsers();
+      if (tab === 'contacts') loadContacts();
+    }
+
+    // ============================================================
+    // DASHBOARD
+    // ============================================================
+    async function loadDashboard() {
+      const [ordersSnap, usersSnap, contactsSnap] = await Promise.all([
+        db.collection('orders').get(),
+        db.collection('users').get(),
+        db.collection('contacts').get(),
+      ]);
+
+      allOrders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const revenue = allOrders.reduce((s, o) => s + (o.total || 0), 0);
+
+      document.getElementById('stat-orders').textContent   = ordersSnap.size;
+      document.getElementById('stat-revenue').textContent  = fmtPrice(revenue);
+      document.getElementById('stat-users').textContent    = usersSnap.size;
+      document.getElementById('stat-contacts').textContent = contactsSnap.size;
+
+      // Orders badge
+      const pendingCnt = allOrders.filter(o => o.status === 'pending').length;
+      const badge = document.getElementById('orders-badge');
+      if (pendingCnt > 0) { badge.textContent = pendingCnt; badge.classList.remove('hidden'); }
+
+      // Recent 5 orders
+      const recent = [...allOrders].reverse().slice(0, 5);
+      renderOrdersTable('recent-orders-table', recent, true);
+    }
+
+    // ============================================================
+    // ORDERS
+    // ============================================================
+    async function loadOrders() {
+      const snap = await db.collection('orders').orderBy('createdAt', 'desc').get();
+      allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderOrdersTable('orders-table', allOrders);
+    }
+
+    function filterOrders(status) {
+      const filtered = status === 'all' ? allOrders : allOrders.filter(o => o.status === status);
+      renderOrdersTable('orders-table', filtered);
+    }
+
+    function renderOrdersTable(containerId, orders, mini = false) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
+      if (orders.length === 0) {
+        el.innerHTML = '<p class="p-8 text-center text-gray-500">Không có đơn hàng nào.</p>';
+        return;
+      }
+
+      el.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/08 text-gray-400 text-left">
+              <th class="px-4 py-3 font-medium">Khách hàng</th>
+              <th class="px-4 py-3 font-medium">SĐT</th>
+              <th class="px-4 py-3 font-medium">Tổng tiền</th>
+              <th class="px-4 py-3 font-medium">Trạng thái</th>
+              <th class="px-4 py-3 font-medium">Thời gian</th>
+              ${!mini ? '<th class="px-4 py-3 font-medium">Hành động</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${orders.map(o => {
+              const [label, cls] = statusMap[o.status] || ['Không rõ', 'pending'];
+              return `
+              <tr class="border-b border-white/05 hover:bg-white/02 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-white">${escHtml(o.name || '–')}</div>
+                  <div class="text-xs text-gray-500">${escHtml(o.email || '')}</div>
+                </td>
+                <td class="px-4 py-3 text-gray-300">${escHtml(o.phone || '–')}</td>
+                <td class="px-4 py-3 font-bold text-primary">${fmtPrice(o.total || 0)}</td>
+                <td class="px-4 py-3"><span class="badge-status badge-${cls}">${label}</span></td>
+                <td class="px-4 py-3 text-gray-500 text-xs">${escHtml(o.orderTime || '–')}</td>
+                ${!mini ? `
+                <td class="px-4 py-3">
+                  <select onchange="updateOrderStatus('${o.id}', this.value)"
+                    class="bg-white/05 border border-white/10 rounded-lg px-2 py-1 text-xs text-gray-300 outline-none">
+                    <option value="pending"   ${o.status==='pending'   ? 'selected' : ''}>Chờ xác nhận</option>
+                    <option value="confirmed" ${o.status==='confirmed' ? 'selected' : ''}>Xác nhận</option>
+                    <option value="done"      ${o.status==='done'      ? 'selected' : ''}>Hoàn thành</option>
+                    <option value="cancelled" ${o.status==='cancelled' ? 'selected' : ''}>Hủy</option>
+                  </select>
+                </td>` : ''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      try {
+        await db.collection('orders').doc(orderId).update({ status });
+        toast.success('Đã cập nhật trạng thái!');
+        const order = allOrders.find(o => o.id === orderId);
+        if (order) order.status = status;
+      } catch (e) {
+        toast.error('Lỗi cập nhật!', e.message);
+      }
+    }
+
+    // ============================================================
+    // USERS
+    // ============================================================
+    async function loadUsers() {
+      const snap = await db.collection('users').orderBy('createdAt', 'desc').get();
+      const users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const el = document.getElementById('users-table');
+      if (!el) return;
+
+      if (users.length === 0) {
+        el.innerHTML = '<p class="p-8 text-center text-gray-500">Chưa có khách hàng nào.</p>';
+        return;
+      }
+
+      el.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/08 text-gray-400 text-left">
+              <th class="px-4 py-3 font-medium">Họ tên</th>
+              <th class="px-4 py-3 font-medium">Email</th>
+              <th class="px-4 py-3 font-medium">Đăng ký lúc</th>
+              <th class="px-4 py-3 font-medium">Đăng nhập lần cuối</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => `
+            <tr class="border-b border-white/05 hover:bg-white/02">
+              <td class="px-4 py-3 font-medium text-white">${escHtml(u.name || '–')}</td>
+              <td class="px-4 py-3 text-gray-400">${escHtml(u.email || '–')}</td>
+              <td class="px-4 py-3 text-gray-500 text-xs">${escHtml(u.registerTime || '–')}</td>
+              <td class="px-4 py-3 text-gray-500 text-xs">${escHtml(u.loginTime || '–')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    // ============================================================
+    // CONTACTS
+    // ============================================================
+    async function loadContacts() {
+      const snap = await db.collection('contacts').orderBy('createdAt', 'desc').get();
+      const contacts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const el = document.getElementById('contacts-table');
+      if (!el) return;
+
+      if (contacts.length === 0) {
+        el.innerHTML = '<p class="p-8 text-center text-gray-500">Chưa có tin nhắn nào.</p>';
+        return;
+      }
+
+      el.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/08 text-gray-400 text-left">
+              <th class="px-4 py-3 font-medium">Họ tên</th>
+              <th class="px-4 py-3 font-medium">Email</th>
+              <th class="px-4 py-3 font-medium">SĐT</th>
+              <th class="px-4 py-3 font-medium">Tin nhắn</th>
+              <th class="px-4 py-3 font-medium">Thời gian</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${contacts.map(c => `
+            <tr class="border-b border-white/05 hover:bg-white/02">
+              <td class="px-4 py-3 font-medium text-white">${escHtml(c.name || '–')}</td>
+              <td class="px-4 py-3 text-gray-400">${escHtml(c.email || '–')}</td>
+              <td class="px-4 py-3 text-gray-400">${escHtml(c.phone || '–')}</td>
+              <td class="px-4 py-3 text-gray-300 max-w-[250px]">
+                <div class="truncate">${escHtml(c.message || '–')}</div>
+              </td>
+              <td class="px-4 py-3 text-gray-500 text-xs">${escHtml(c.sentAt || '–')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    // ============================================================
+    // SECURITY: Basic XSS prevention
+    // ============================================================
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ============================================================
+    // SIGN OUT
+    // ============================================================
+    function adminSignOut() {
+      auth.signOut().then(() => {
+        window.location.href = '../pages/login.html';
+      });
+    }
+  </script>
+</body>
+</html>

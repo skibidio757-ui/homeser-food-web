@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeSer – Đồ Ăn Ngon Tận Nhà</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- AOS Animation -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#ff6b35',
+            danger: '#ff3b30',
+          },
+          fontFamily: {
+            sans: ['Be Vietnam Pro', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-sans bg-gray-950 text-white overflow-x-hidden">
+
+  <!-- ============================================================
+       TOAST NOTIFICATION SYSTEM
+  ============================================================ -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-3 items-center pointer-events-none"></div>
+
+  <!-- ============================================================
+       HEADER / NAVBAR
+  ============================================================ -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <nav class="glass-nav px-4 md:px-8 py-4">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-2 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-danger flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <i class="fas fa-fire text-white text-lg"></i>
+          </div>
+          <span class="text-2xl font-black tracking-tight">
+            <span class="text-white">Home</span><span class="text-primary">Ser</span>
+          </span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <ul class="hidden md:flex items-center gap-8">
+          <li><a href="index.html" class="nav-link active">Trang Chủ</a></li>
+          <li><a href="#menu" class="nav-link">Thực Đơn</a></li>
+          <li><a href="#contact" class="nav-link">Liên Hệ</a></li>
+        </ul>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-3">
+          <!-- Cart Button -->
+          <button onclick="toggleCart()" class="relative p-2.5 glass-btn rounded-xl hover:bg-white/10 transition-all group">
+            <i class="fas fa-shopping-cart text-white text-lg group-hover:text-primary transition-colors"></i>
+            <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full text-xs font-bold flex items-center justify-center text-white">0</span>
+          </button>
+
+          <!-- Auth Button -->
+          <div id="auth-area">
+            <a href="pages/login.html" class="btn-primary hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold">
+              <i class="fas fa-user"></i> Đăng Nhập
+            </a>
+          </div>
+
+          <!-- Mobile Menu Toggle -->
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 glass-btn rounded-xl">
+            <i class="fas fa-bars text-white"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden glass-nav border-t border-white/10 px-4 py-4">
+      <ul class="flex flex-col gap-3">
+        <li><a href="index.html" class="nav-link block py-2">Trang Chủ</a></li>
+        <li><a href="#menu" class="nav-link block py-2" onclick="toggleMobileMenu()">Thực Đơn</a></li>
+        <li><a href="#contact" class="nav-link block py-2" onclick="toggleMobileMenu()">Liên Hệ</a></li>
+        <li><a href="pages/login.html" class="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold mt-2">
+          <i class="fas fa-user"></i> Đăng Nhập
+        </a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       HERO SECTION
+  ============================================================ -->
+  <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+    <!-- Background -->
+    <div class="hero-bg absolute inset-0 z-0"></div>
+    <div class="hero-overlay absolute inset-0 z-1"></div>
+
+    <!-- Floating Food Elements -->
+    <div class="absolute inset-0 z-2 pointer-events-none overflow-hidden">
+      <div class="floating-orb orb-1"></div>
+      <div class="floating-orb orb-2"></div>
+      <div class="floating-orb orb-3"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-16 grid md:grid-cols-2 gap-12 items-center">
+      <!-- Text Content -->
+      <div class="hero-text">
+        <div class="inline-flex items-center gap-2 glass-pill px-4 py-2 rounded-full text-sm font-medium text-primary mb-6" data-aos="fade-down">
+          <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+          Giao hàng nhanh 30 phút ⚡
+        </div>
+        <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6" data-aos="fade-up" data-aos-delay="100">
+          Món Ngon<br/>
+          <span class="gradient-text">Tận Cửa</span><br/>
+          Nhà Bạn
+        </h1>
+        <p class="text-lg text-gray-400 mb-8 max-w-md leading-relaxed" data-aos="fade-up" data-aos-delay="200">
+          Hơn <strong class="text-white">100+ món ăn</strong> từ các nhà hàng hàng đầu. Tươi ngon, nóng hổi, giao tận nơi trong <strong class="text-primary">30 phút</strong>.
+        </p>
+        <div class="flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="300">
+          <a href="#menu" class="btn-primary flex items-center gap-2 px-8 py-4 rounded-2xl text-lg font-bold shadow-primary">
+            <i class="fas fa-utensils"></i> Đặt Hàng Ngay
+          </a>
+          <a href="#menu" class="btn-glass flex items-center gap-2 px-8 py-4 rounded-2xl text-lg font-semibold">
+            <i class="fas fa-search"></i> Xem Thực Đơn
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex gap-8 mt-12" data-aos="fade-up" data-aos-delay="400">
+          <div>
+            <div class="text-3xl font-black text-primary">5K+</div>
+            <div class="text-sm text-gray-400 mt-1">Khách hàng</div>
+          </div>
+          <div class="w-px bg-white/10"></div>
+          <div>
+            <div class="text-3xl font-black text-primary">100+</div>
+            <div class="text-sm text-gray-400 mt-1">Món ăn</div>
+          </div>
+          <div class="w-px bg-white/10"></div>
+          <div>
+            <div class="text-3xl font-black text-primary">4.9★</div>
+            <div class="text-sm text-gray-400 mt-1">Đánh giá</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Image -->
+      <div class="hero-image-wrap relative flex justify-center" data-aos="zoom-in" data-aos-delay="200">
+        <div class="hero-circle"></div>
+        <img
+          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=600&fit=crop"
+          alt="HomeSer – Đồ ăn ngon"
+          class="hero-food-img relative z-10 w-72 h-72 md:w-96 md:h-96 object-cover rounded-full shadow-2xl border-4 border-primary/30"
+        />
+        <!-- Floating badges -->
+        <div class="float-badge badge-top-right glass-card px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+          <i class="fas fa-star text-yellow-400"></i> 4.9 / 5.0
+        </div>
+        <div class="float-badge badge-bottom-left glass-card px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+          <i class="fas fa-clock text-primary"></i> 30 phút
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-bounce">
+      <div class="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2">
+        <div class="w-1.5 h-3 bg-primary rounded-full"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CATEGORIES
+  ============================================================ -->
+  <section class="py-16 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-10" data-aos="fade-up">
+        <h2 class="text-3xl md:text-4xl font-black mb-3">Danh Mục <span class="gradient-text">Món Ăn</span></h2>
+        <p class="text-gray-400">Chọn danh mục yêu thích của bạn</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3" id="category-filter">
+        <button class="cat-btn active" data-cat="all">🍽️ Tất cả</button>
+        <button class="cat-btn" data-cat="pizza">🍕 Pizza</button>
+        <button class="cat-btn" data-cat="burger">🍔 Burger</button>
+        <button class="cat-btn" data-cat="rice">🍚 Cơm</button>
+        <button class="cat-btn" data-cat="noodle">🍜 Bún Phở</button>
+        <button class="cat-btn" data-cat="drink">🧋 Đồ Uống</button>
+        <button class="cat-btn" data-cat="snack">🍟 Ăn Vặt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MENU SECTION
+  ============================================================ -->
+  <section id="menu" class="py-8 pb-24 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12" data-aos="fade-up">
+        <h2 class="text-4xl md:text-5xl font-black mb-4">Thực Đơn <span class="gradient-text">Hôm Nay</span></h2>
+        <p class="text-gray-400 max-w-md mx-auto">Tất cả các món đều được chế biến tươi ngon mỗi ngày</p>
+      </div>
+
+      <!-- Food Grid -->
+      <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTACT SECTION
+  ============================================================ -->
+  <section id="contact" class="py-24 px-4 md:px-8 relative">
+    <div class="contact-bg absolute inset-0 z-0"></div>
+    <div class="relative z-10 max-w-6xl mx-auto">
+      <div class="text-center mb-14" data-aos="fade-up">
+        <h2 class="text-4xl md:text-5xl font-black mb-4">Liên <span class="gradient-text">Hệ</span></h2>
+        <p class="text-gray-400">Chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-10 items-start">
+        <!-- Contact Info -->
+        <div data-aos="fade-right">
+          <div class="glass-card p-8 rounded-3xl mb-6">
+            <h3 class="text-2xl font-bold mb-6">Thông Tin Liên Hệ</h3>
+            <div class="space-y-5">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-phone text-primary text-lg"></i>
+                </div>
+                <div>
+                  <div class="text-sm text-gray-400 mb-1">Điện thoại</div>
+                  <a href="tel:0768152277" class="text-xl font-bold hover:text-primary transition-colors">0768 152 277</a>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-envelope text-primary text-lg"></i>
+                </div>
+                <div>
+                  <div class="text-sm text-gray-400 mb-1">Email</div>
+                  <a href="mailto:contact@homeser.vn" class="text-lg font-semibold hover:text-primary transition-colors">contact@homeser.vn</a>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-clock text-primary text-lg"></i>
+                </div>
+                <div>
+                  <div class="text-sm text-gray-400 mb-1">Giờ mở cửa</div>
+                  <div class="text-lg font-semibold">06:00 – 23:00 hàng ngày</div>
+                </div>
+              </div>
+            </div>
+
+            <a href="tel:0768152277" class="btn-primary w-full mt-8 py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3">
+              <i class="fas fa-phone-alt animate-pulse"></i> Gọi Ngay: 0768 152 277
+            </a>
+          </div>
+
+          <!-- Google Maps Embed -->
+          <div class="glass-card rounded-3xl overflow-hidden h-56" data-aos="fade-right" data-aos-delay="100">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125389.31065285247!2d106.62827063554688!3d10.773160450000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317529292e8d3dd1%3A0xf15f5aad773c112b!2zVHAuIEhDTSBDaXR5LCBWAX0!5e0!3m2!1svi!2s!4v1718000000000!5m2!1svi!2s"
+              width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+              class="w-full h-full">
+            </iframe>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div data-aos="fade-left">
+          <div class="glass-card p-8 rounded-3xl">
+            <h3 class="text-2xl font-bold mb-6">Gửi Tin Nhắn</h3>
+            <form id="contact-form" class="space-y-5" onsubmit="submitContact(event)">
+              <div>
+                <label class="form-label">Họ tên</label>
+                <input type="text" id="ct-name" placeholder="Nguyễn Văn A" class="form-input" required />
+              </div>
+              <div>
+                <label class="form-label">Email</label>
+                <input type="email" id="ct-email" placeholder="email@gmail.com" class="form-input" required />
+              </div>
+              <div>
+                <label class="form-label">Số điện thoại</label>
+                <input type="tel" id="ct-phone" placeholder="0768 152 277" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Tin nhắn</label>
+                <textarea id="ct-message" rows="4" placeholder="Nội dung tin nhắn..." class="form-input resize-none" required></textarea>
+              </div>
+              <button type="submit" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+                <i class="fas fa-paper-plane"></i> Gửi Tin Nhắn
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="border-t border-white/10 py-10 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-danger flex items-center justify-center">
+          <i class="fas fa-fire text-white text-sm"></i>
+        </div>
+        <span class="text-xl font-black"><span class="text-white">Home</span><span class="text-primary">Ser</span></span>
+      </div>
+      <p class="text-gray-500 text-sm text-center">© 2026 HomeSer. Đồ ăn ngon – Giao hàng nhanh – Phục vụ tận tâm.</p>
+      <div class="flex gap-4">
+        <a href="#" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-primary/20 transition-colors">
+          <i class="fab fa-facebook text-gray-400 hover:text-primary transition-colors"></i>
+        </a>
+        <a href="#" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-primary/20 transition-colors">
+          <i class="fab fa-instagram text-gray-400 hover:text-primary transition-colors"></i>
+        </a>
+        <a href="#" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-primary/20 transition-colors">
+          <i class="fab fa-tiktok text-gray-400 hover:text-primary transition-colors"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       CART SIDEBAR
+  ============================================================ -->
+  <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden" onclick="toggleCart()"></div>
+  <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-gray-900 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl border-l border-white/10">
+    <!-- Cart Header -->
+    <div class="flex items-center justify-between p-6 border-b border-white/10">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <i class="fas fa-shopping-cart text-primary"></i> Giỏ Hàng
+      </h2>
+      <button onclick="toggleCart()" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-danger/20 transition-colors">
+        <i class="fas fa-times text-gray-400"></i>
+      </button>
+    </div>
+
+    <!-- Cart Items -->
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div id="cart-empty" class="flex flex-col items-center justify-center h-full gap-4 text-center py-12">
+        <div class="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center">
+          <i class="fas fa-shopping-basket text-3xl text-gray-600"></i>
+        </div>
+        <div>
+          <p class="text-gray-400 font-medium">Giỏ hàng trống</p>
+          <p class="text-gray-600 text-sm mt-1">Thêm món ăn vào giỏ hàng nhé!</p>
+        </div>
+        <button onclick="toggleCart()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">
+          Xem Thực Đơn
+        </button>
+      </div>
+    </div>
+
+    <!-- Cart Footer -->
+    <div id="cart-footer" class="hidden border-t border-white/10 p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Tổng cộng:</span>
+        <span id="cart-total" class="text-2xl font-black text-primary">0₫</span>
+      </div>
+      <button onclick="clearCart()" class="w-full py-3 rounded-xl border border-white/10 text-gray-400 text-sm font-medium hover:bg-white/5 transition-colors">
+        <i class="fas fa-trash-alt mr-2"></i> Dọn sạch giỏ hàng
+      </button>
+      <button onclick="openCheckout()" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+        <i class="fas fa-credit-card"></i> Đặt Hàng Ngay
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FOOD DETAIL MODAL
+  ============================================================ -->
+  <div id="food-modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div id="food-modal" class="glass-card w-full max-w-lg rounded-3xl overflow-hidden max-h-[90vh] overflow-y-auto transform scale-95 opacity-0 transition-all duration-300">
+      <div class="relative">
+        <img id="modal-img" src="" alt="" class="w-full h-56 object-cover" />
+        <button onclick="closeFoodModal()" class="absolute top-4 right-4 w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/70 transition-colors">
+          <i class="fas fa-times text-white"></i>
+        </button>
+        <div class="absolute bottom-4 left-4">
+          <span id="modal-badge" class="px-3 py-1 bg-primary/80 backdrop-blur-sm rounded-full text-sm font-semibold"></span>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+          <h2 id="modal-name" class="text-2xl font-black"></h2>
+          <div id="modal-rating" class="flex text-yellow-400 gap-0.5 text-sm"></div>
+        </div>
+        <p id="modal-desc" class="text-gray-400 mb-2"></p>
+        <p id="modal-ingredients" class="text-gray-500 text-sm mb-6"></p>
+
+        <!-- Size Selection -->
+        <div class="mb-6">
+          <label class="text-sm font-semibold text-gray-300 mb-3 block">Chọn Size</label>
+          <div class="flex gap-3">
+            <button onclick="selectSize('S')" class="size-btn active flex-1 py-2.5 rounded-xl border border-white/20 text-sm font-semibold hover:border-primary transition-all" data-size="S">
+              S<br/><span class="text-xs text-gray-400 font-normal">Gốc</span>
+            </button>
+            <button onclick="selectSize('M')" class="size-btn flex-1 py-2.5 rounded-xl border border-white/20 text-sm font-semibold hover:border-primary transition-all" data-size="M">
+              M<br/><span class="text-xs text-gray-400 font-normal">+20%</span>
+            </button>
+            <button onclick="selectSize('L')" class="size-btn flex-1 py-2.5 rounded-xl border border-white/20 text-sm font-semibold hover:border-primary transition-all" data-size="L">
+              L<br/><span class="text-xs text-gray-400 font-normal">+40%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quantity & Price -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <button onclick="changeModalQty(-1)" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-white/10 transition-colors font-bold text-lg">−</button>
+            <span id="modal-qty" class="text-xl font-bold w-8 text-center">1</span>
+            <button onclick="changeModalQty(1)" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-white/10 transition-colors font-bold text-lg">+</button>
+          </div>
+          <div class="text-right">
+            <div class="text-sm text-gray-400">Thành tiền</div>
+            <div id="modal-total-price" class="text-2xl font-black text-primary"></div>
+          </div>
+        </div>
+
+        <button onclick="addModalToCart()" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+          <i class="fas fa-cart-plus"></i> Thêm Vào Giỏ Hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CHECKOUT MODAL
+  ============================================================ -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass-card w-full max-w-lg rounded-3xl overflow-hidden max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex items-center justify-between">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <i class="fas fa-receipt text-primary"></i> Xác Nhận Đặt Hàng
+        </h2>
+        <button onclick="closeCheckout()" class="w-9 h-9 glass-btn rounded-xl flex items-center justify-center hover:bg-danger/20">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div>
+          <label class="form-label">Họ tên *</label>
+          <input type="text" id="order-name" placeholder="Nguyễn Văn A" class="form-input" required />
+        </div>
+        <div>
+          <label class="form-label">Số điện thoại *</label>
+          <input type="tel" id="order-phone" placeholder="0768 152 277" class="form-input" required />
+        </div>
+        <div>
+          <label class="form-label">Địa chỉ giao hàng *</label>
+          <div class="relative">
+            <input type="text" id="order-address" placeholder="123 Đường ABC, Quận 1, TP.HCM" class="form-input pr-10"
+              oninput="validateAddress(this.value)" required />
+            <span id="addr-status" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg hidden"></span>
+          </div>
+          <p id="addr-msg" class="text-xs mt-1 hidden"></p>
+        </div>
+        <div>
+          <label class="form-label">Ghi chú</label>
+          <textarea id="order-note" rows="3" placeholder="Không hành, ít cay..." class="form-input resize-none"></textarea>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="glass-btn rounded-2xl p-4">
+          <h3 class="font-semibold mb-3 text-sm text-gray-300">Tóm Tắt Đơn Hàng</h3>
+          <div id="checkout-items" class="space-y-2 text-sm max-h-40 overflow-y-auto mb-3"></div>
+          <div class="border-t border-white/10 pt-3 flex justify-between font-bold">
+            <span>Tổng tiền:</span>
+            <span id="checkout-total" class="text-primary text-lg"></span>
+          </div>
+        </div>
+
+        <button onclick="placeOrder()" id="place-order-btn" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+          <i class="fas fa-check-circle"></i> Xác Nhận Đặt Hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FIREBASE SDK
+  ============================================================ -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="js/firebase-config.js"></script>
+
+  <!-- AOS -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+  <!-- App Scripts -->
+  <script src="js/toast.js"></script>
+  <script src="js/foods.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth-state.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
